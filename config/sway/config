@@ -19,7 +19,7 @@ bindsym $mod+d exec dolphin $movies
 bindsym $mod+space exec wofi --show drun
 bindsym $mod+Return exec foot
 bindsym $mod+h exec haruna
-bindsym $mod+b exec /home/franz/.local/bin/stream-browser
+bindsym $mod+o exec /home/franz/.local/bin/stream-browser
 bindsym $mod+s exec /home/franz/.local/bin/stream-stremio
 bindsym $mod+m exec foot -e sh -lc 'cd "$HOME"; printf "Drag a movie into this terminal or run: mpv /path/to/movie\\n"; exec fish'
 bindsym $mod+Shift+q kill

@@ -109,7 +109,7 @@ Inside the streamed desktop:
 Super+Space       app launcher
 Super+D           movies folder
 Super+H           Haruna
-Super+B           browser with isolated stream profile
+Super+O           browser with isolated stream profile
 Super+S           Stremio
 Super+Return      terminal
 Super+Shift+Q     close focused window

@@ -9,7 +9,7 @@
     "format": "Stream Desktop"
   },
   "custom/controls": {
-    "format": "Super+Space Apps  Super+D Movies  Super+H Haruna  Super+B Browser  Super+S Stremio  Super+Shift+Q Close  Super+Shift+E Exit"
+    "format": "Super+Space Apps  Super+D Movies  Super+H Haruna  Super+O Browser  Super+S Stremio  Super+Shift+Q Close  Super+Shift+E Exit"
   },
   "clock": {
     "format": "{:%H:%M}"
