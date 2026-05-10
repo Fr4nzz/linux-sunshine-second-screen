@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=Headless Stream Desktop
-Comment=Start and stop the headless VNC/Sunshine streaming desktop
+Name=Linux Sunshine Second Screen
+Comment=Start and stop the headless Sunshine second screen
 Exec=foot -e bash -lc '$HOME/.local/bin/stream-desktop-control menu'
 Icon=video-display
 Terminal=false

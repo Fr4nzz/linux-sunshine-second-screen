@@ -1,6 +1,6 @@
 [Unit]
-Description=Headless Sunshine/VNC stream desktop
-Documentation=https://github.com/franz/headless-sunshine-vnc-desktop
+Description=Linux Sunshine second screen
+Documentation=https://github.com/Fr4nzz/linux-sunshine-second-screen
 After=graphical-session.target
 
 [Service]

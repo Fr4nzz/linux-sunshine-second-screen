@@ -1,8 +1,8 @@
-# Headless Sunshine VNC Desktop
+# Linux Sunshine Second Screen
 
-A lightweight Linux streaming desktop that runs separately from your normal KDE session.
+A lightweight second screen for Linux using Sunshine, Moonlight, Sway, and WayVNC.
 
-This setup creates an invisible wlroots/Sway desktop, exposes it locally through WayVNC for control/debugging, and streams it to Moonlight clients through Sunshine. It is useful when you want a TV-friendly desktop without adding a physical monitor, dummy plug, or KDE virtual monitor.
+This setup creates an invisible wlroots/Sway desktop, exposes it locally through WayVNC for control/debugging, and streams it to Moonlight clients through Sunshine. It is useful when you want a TV-friendly Linux virtual display, headless desktop, or second screen for a TV/tablet without adding a physical monitor, dummy HDMI plug, or KDE virtual monitor.
 
 ## What It Gives You
 
@@ -173,11 +173,10 @@ Check listening ports:
 ss -ltnup | grep -E ':(47984|47989|47990|48010|5901)\b'
 ```
 
-Check logs:
+Check service logs:
 
 ```bash
-tail -n 200 "$HOME/.config/sunshine-headless/sunshine.log"
-tail -n 200 "$HOME/apollo-sway.log"
+journalctl --user -u stream-desktop.service -e
 ```
 
 If Moonlight says `network error`, first check whether Sunshine crashed. A client-side network message can be caused by a host-side streaming process crash.

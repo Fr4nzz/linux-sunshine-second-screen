@@ -123,8 +123,8 @@ open_vnc() {
 menu() {
   while true; do
     clear
-    echo "Headless Sunshine/VNC Desktop"
-    echo "================================"
+    echo "Linux Sunshine Second Screen"
+    echo "============================"
     show_status
     echo "1) Start desktop + VNC + Sunshine, then open TigerVNC"
     echo "2) Stop desktop + VNC + Sunshine"
