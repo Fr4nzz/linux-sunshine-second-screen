@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+LOG="$HOME/apollo-sway.log"
+
+if pgrep -u "$USER" -f 'sway -c .*/sway-apollo/config' >/dev/null; then
+  echo "Headless Sway/Sunshine session is already running."
+  echo "VNC: vncviewer 127.0.0.1:5901"
+  exit 0
+fi
+
+systemctl --user stop apollo.service 2>/dev/null || true
+
+echo "Starting headless Sway + Sunshine + wayvnc..."
+echo "Log: $LOG"
+echo "VNC: vncviewer 127.0.0.1:5901"
+
+dbus-run-session -- env \
+  WLR_BACKENDS=headless \
+  WLR_HEADLESS_OUTPUTS=1 \
+  XDG_CURRENT_DESKTOP=sway \
+  XDG_SESSION_DESKTOP=sway \
+  XDG_SESSION_TYPE=wayland \
+  sway -c "$HOME/.config/sway-apollo/config" 2>&1 | tee "$LOG"

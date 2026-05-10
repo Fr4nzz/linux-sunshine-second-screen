@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+exec flatpak run --branch=stable --arch=x86_64 --command=/app/opt/stremio/stremio com.stremio.Stremio "$@"

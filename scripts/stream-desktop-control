@@ -1,0 +1,142 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+session_pattern='^sway -c .*/sway-apollo/config'
+sunshine_pattern='^/usr/bin/sunshine /home/franz/.config/sunshine-headless/sunshine.conf'
+
+session_pid() {
+  pgrep -u "$USER" -f "$session_pattern" | head -n 1 || true
+}
+
+sunshine_pid() {
+  pgrep -u "$USER" -f "$sunshine_pattern" | head -n 1 || true
+}
+
+show_status() {
+  local sp hp
+  sp="$(session_pid)"
+  hp="$(sunshine_pid)"
+  echo
+  if [ -n "$sp" ]; then
+    echo "Headless desktop: running (sway pid $sp)"
+    echo "VNC: vncviewer 127.0.0.1:5901"
+  else
+    echo "Headless desktop: stopped"
+  fi
+  if [ -n "$hp" ]; then
+    echo "Sunshine: running (pid $hp)"
+    echo "Moonlight host: Apollo-Headless"
+  else
+    echo "Sunshine: stopped"
+  fi
+  echo
+}
+
+start_desktop() {
+  if [ -n "$(session_pid)" ]; then
+    echo "Headless desktop is already running."
+    return
+  fi
+  rm -f "$HOME/apollo-sway.log" "$HOME/.config/sunshine-headless/sunshine.log"
+  setsid "$HOME/.local/bin/start-apollo-sway-vnc" >"$HOME/.cache/stream-desktop-launch.log" 2>&1 &
+  sleep 3
+  show_status
+}
+
+stop_desktop() {
+  "$HOME/.local/bin/stop-apollo-sway-vnc" || true
+  pkill -u "$USER" -f '[t]ee /home/franz/apollo-sway.log' 2>/dev/null || true
+  sleep 1
+  show_status
+}
+
+start_sunshine() {
+  local sp
+  sp="$(session_pid)"
+  if [ -z "$sp" ]; then
+    echo "Start the headless desktop first."
+    return 1
+  fi
+  if [ -n "$(sunshine_pid)" ]; then
+    echo "Sunshine is already running."
+    return
+  fi
+
+  local uid runtime sock wayland
+  uid="$(id -u)"
+  runtime="/run/user/$uid"
+  sock="$(ls "$runtime"/sway-ipc."$uid"."$sp".sock 2>/dev/null | head -n 1 || true)"
+  wayland="wayland-1"
+
+  env \
+    XDG_RUNTIME_DIR="$runtime" \
+    WAYLAND_DISPLAY="$wayland" \
+    SWAYSOCK="$sock" \
+    /usr/bin/sunshine "$HOME/.config/sunshine-headless/sunshine.conf" \
+    >>"$HOME/.config/sunshine-headless/sunshine.log" 2>&1 &
+  sleep 2
+  show_status
+}
+
+stop_sunshine() {
+  pkill -u "$USER" -f '^/usr/bin/sunshine /home/franz/.config/sunshine-headless/sunshine.conf' 2>/dev/null || true
+  sleep 1
+  show_status
+}
+
+restart_all() {
+  stop_desktop
+  start_desktop
+}
+
+open_vnc() {
+  if command -v vncviewer >/dev/null 2>&1; then
+    vncviewer 127.0.0.1:5901 >/dev/null 2>&1 &
+  else
+    echo "TigerVNC viewer not found. Run: vncviewer 127.0.0.1:5901"
+  fi
+}
+
+menu() {
+  while true; do
+    clear
+    echo "Headless Sunshine/VNC Desktop"
+    echo "================================"
+    show_status
+    echo "1) Start desktop + VNC + Sunshine"
+    echo "2) Stop desktop + VNC + Sunshine"
+    echo "3) Start Sunshine only"
+    echo "4) Stop Sunshine only"
+    echo "5) Restart everything"
+    echo "6) Open local VNC viewer"
+    echo "7) Show status"
+    echo "0) Exit"
+    echo
+    read -r -p "Select option: " choice
+    case "$choice" in
+      1) start_desktop ;;
+      2) stop_desktop ;;
+      3) start_sunshine ;;
+      4) stop_sunshine ;;
+      5) restart_all ;;
+      6) open_vnc ;;
+      7) show_status ;;
+      0) exit 0 ;;
+      *) echo "Unknown option." ;;
+    esac
+    echo
+    read -r -p "Press Enter to continue..." _
+  done
+}
+
+case "${1:-menu}" in
+  start) start_desktop ;;
+  stop) stop_desktop ;;
+  start-sunshine) start_sunshine ;;
+  stop-sunshine) stop_sunshine ;;
+  restart) restart_all ;;
+  status) show_status ;;
+  vnc) open_vnc ;;
+  menu) menu ;;
+  *) echo "Usage: $0 {menu|start|stop|start-sunshine|stop-sunshine|restart|status|vnc}" >&2; exit 2 ;;
+esac

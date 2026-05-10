@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [ -n "${SWAYSOCK:-}" ]; then
+  swaymsg exit || true
+else
+  pkill -u "$USER" -f 'sway -c .*/sway-apollo/config' || true
+fi
+
+pkill -u "$USER" -f '[s]unshine /home/franz/.config/sunshine-headless/sunshine.conf' 2>/dev/null || true
+pkill -u "$USER" -f '[w]ayvnc -o HEADLESS-1' 2>/dev/null || true
+echo "Stopped headless Sway/Sunshine/VNC session."

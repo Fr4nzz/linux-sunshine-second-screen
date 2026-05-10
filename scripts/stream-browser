@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+profile_dir="${STREAM_BROWSER_PROFILE:-$HOME/.config/brave-origin-headless-stream}"
+
+if command -v brave-origin-nightly >/dev/null 2>&1; then
+  exec brave-origin-nightly --user-data-dir="$profile_dir" "$@"
+fi
+
+if command -v brave-browser >/dev/null 2>&1; then
+  exec brave-browser --user-data-dir="$HOME/.config/brave-headless-stream" "$@"
+fi
+
+if command -v chromium >/dev/null 2>&1; then
+  exec chromium --user-data-dir="$HOME/.config/chromium-headless-stream" "$@"
+fi
+
+if command -v vivaldi-stable >/dev/null 2>&1; then
+  exec vivaldi-stable --user-data-dir="$HOME/.config/vivaldi-headless-stream" "$@"
+fi
+
+echo "No supported browser found. Install Brave, Chromium, or Vivaldi." >&2
+exit 1

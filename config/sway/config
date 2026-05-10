@@ -1,0 +1,28 @@
+set $mod Mod4
+
+output HEADLESS-1 mode 1920x1080@60Hz pos 0 0 scale 1
+seat * hide_cursor 3000
+font pango:Noto Sans 10
+default_border pixel 2
+default_floating_border normal 2
+floating_modifier $mod normal
+gaps inner 6
+
+set $movies /run/media/franz/Bolt/Pelis
+exec swaybg -c 111318
+exec waybar -c /home/franz/.config/waybar-apollo/config -s /home/franz/.config/waybar-apollo/style.css
+exec wayvnc -o HEADLESS-1 -r -L info 127.0.0.1 5901
+exec /usr/bin/sunshine /home/franz/.config/sunshine-headless/sunshine.conf
+exec dolphin $movies
+
+bindsym $mod+d exec dolphin $movies
+bindsym $mod+space exec wofi --show drun
+bindsym $mod+Return exec foot
+bindsym $mod+h exec haruna
+bindsym $mod+b exec /home/franz/.local/bin/stream-browser
+bindsym $mod+s exec /home/franz/.local/bin/stream-stremio
+bindsym $mod+m exec foot -e sh -lc 'cd "$HOME"; printf "Drag a movie into this terminal or run: mpv /path/to/movie\\n"; exec fish'
+bindsym $mod+Shift+q kill
+bindsym $mod+f fullscreen toggle
+bindsym $mod+Shift+space floating toggle
+bindsym $mod+Shift+e exec swaymsg exit

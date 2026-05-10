@@ -1,0 +1,27 @@
+* {
+  border: none;
+  border-radius: 0;
+  font-family: "Noto Sans", sans-serif;
+  font-size: 13px;
+  min-height: 0;
+}
+
+window#waybar {
+  background: #181b20;
+  color: #e8edf2;
+  border-bottom: 1px solid #2d333b;
+}
+
+#custom-title {
+  padding: 0 14px;
+  font-weight: 700;
+}
+
+#clock {
+  padding: 0 14px;
+}
+
+#custom-controls {
+  padding: 0 14px;
+  color: #b9c2cc;
+}

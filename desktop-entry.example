@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Headless Stream Desktop
+Comment=Start and stop the headless VNC/Sunshine streaming desktop
+Exec=foot -e bash -lc '$HOME/.local/bin/stream-desktop-control menu'
+Icon=video-display
+Terminal=false
+Categories=Utility;AudioVideo;

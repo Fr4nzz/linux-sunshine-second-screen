@@ -1,0 +1,17 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 34,
+  "modules-left": ["custom/title"],
+  "modules-center": ["clock"],
+  "modules-right": ["custom/controls"],
+  "custom/title": {
+    "format": "Stream Desktop"
+  },
+  "custom/controls": {
+    "format": "Super+Space Apps  Super+D Movies  Super+H Haruna  Super+B Browser  Super+S Stremio  Super+Shift+Q Close  Super+Shift+E Exit"
+  },
+  "clock": {
+    "format": "{:%H:%M}"
+  }
+}
