@@ -1,0 +1,15 @@
+[Unit]
+Description=Headless Sunshine/VNC stream desktop
+Documentation=https://github.com/franz/headless-sunshine-vnc-desktop
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/start-apollo-sway-vnc
+ExecStop=%h/.local/bin/stop-apollo-sway-vnc
+KillMode=control-group
+TimeoutStopSec=10s
+Restart=no
+
+[Install]
+WantedBy=default.target

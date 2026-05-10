@@ -3,6 +3,11 @@ set -euo pipefail
 
 session_pattern='^sway -c .*/sway-apollo/config'
 sunshine_pattern='^/usr/bin/sunshine /home/franz/.config/sunshine-headless/sunshine.conf'
+service_name='stream-desktop.service'
+
+service_active() {
+  systemctl --user is-active --quiet "$service_name"
+}
 
 session_pid() {
   pgrep -u "$USER" -f "$session_pattern" | head -n 1 || true
@@ -17,7 +22,14 @@ show_status() {
   sp="$(session_pid)"
   hp="$(sunshine_pid)"
   echo
-  if [ -n "$sp" ]; then
+  if service_active; then
+    if [ -n "$sp" ]; then
+      echo "Headless desktop: running via systemd (sway pid $sp)"
+    else
+      echo "Headless desktop: starting via systemd"
+    fi
+    echo "VNC: vncviewer 127.0.0.1:5901"
+  elif [ -n "$sp" ]; then
     echo "Headless desktop: running (sway pid $sp)"
     echo "VNC: vncviewer 127.0.0.1:5901"
   else
@@ -33,21 +45,23 @@ show_status() {
 }
 
 start_desktop() {
-  if [ -n "$(session_pid)" ]; then
+  if service_active || [ -n "$(session_pid)" ]; then
     echo "Headless desktop is already running."
     open_vnc
     return
   fi
   rm -f "$HOME/apollo-sway.log" "$HOME/.config/sunshine-headless/sunshine.log"
-  setsid "$HOME/.local/bin/start-apollo-sway-vnc" >"$HOME/.cache/stream-desktop-launch.log" 2>&1 &
+  systemctl --user start "$service_name"
   sleep 3
   open_vnc
   show_status
 }
 
 stop_desktop() {
-  "$HOME/.local/bin/stop-apollo-sway-vnc" || true
-  pkill -u "$USER" -f '[t]ee /home/franz/apollo-sway.log' 2>/dev/null || true
+  systemctl --user stop "$service_name" 2>/dev/null || true
+  if [ -n "$(session_pid)" ]; then
+    "$HOME/.local/bin/stop-apollo-sway-vnc" || true
+  fi
   sleep 1
   show_status
 }
@@ -87,8 +101,11 @@ stop_sunshine() {
 }
 
 restart_all() {
-  stop_desktop
-  start_desktop
+  rm -f "$HOME/apollo-sway.log" "$HOME/.config/sunshine-headless/sunshine.log"
+  systemctl --user restart "$service_name"
+  sleep 3
+  open_vnc
+  show_status
 }
 
 open_vnc() {

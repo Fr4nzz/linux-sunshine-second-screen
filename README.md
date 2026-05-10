@@ -97,6 +97,7 @@ The local setup uses:
 ~/.local/bin/stream-desktop-control
 ~/.local/bin/stream-browser
 ~/.local/bin/stream-stremio
+~/.config/systemd/user/stream-desktop.service
 ```
 
 The names still include `apollo` in a few places because this setup started as an Apollo experiment. The working streaming backend is Sunshine.
@@ -124,6 +125,26 @@ From KDE, use the desktop shortcut or run:
 stream-desktop-control
 ```
 
+The control menu starts the stream desktop through a user systemd service:
+
+```bash
+systemctl --user start stream-desktop.service
+systemctl --user stop stream-desktop.service
+```
+
+Running it as a service keeps the headless Sway/Sunshine/WayVNC process tree out of the terminal or app that launched it, and gives shutdown a clean 10-second stop timeout instead of waiting on a stray launcher scope.
+
+Install or refresh the user service after copying the files:
+
+```bash
+mkdir -p ~/.config/systemd/user ~/.local/bin
+install -m 755 scripts/start-headless-sway-vnc-sunshine ~/.local/bin/start-apollo-sway-vnc
+install -m 755 scripts/stop-headless-sway-vnc-sunshine ~/.local/bin/stop-apollo-sway-vnc
+install -m 755 scripts/stream-desktop-control ~/.local/bin/stream-desktop-control
+install -m 644 systemd/stream-desktop.service ~/.config/systemd/user/stream-desktop.service
+systemctl --user daemon-reload
+```
+
 ## Notes
 
 - Sway is intentionally minimal and light. It does not provide a full KDE-style taskbar or classic window buttons.
@@ -137,6 +158,13 @@ Check processes:
 
 ```bash
 pgrep -af 'sunshine|sway-apollo|wayvnc'
+```
+
+Check the service:
+
+```bash
+systemctl --user status stream-desktop.service
+journalctl --user -u stream-desktop.service -e
 ```
 
 Check listening ports:
