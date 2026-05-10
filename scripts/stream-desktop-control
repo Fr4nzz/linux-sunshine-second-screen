@@ -35,11 +35,13 @@ show_status() {
 start_desktop() {
   if [ -n "$(session_pid)" ]; then
     echo "Headless desktop is already running."
+    open_vnc
     return
   fi
   rm -f "$HOME/apollo-sway.log" "$HOME/.config/sunshine-headless/sunshine.log"
   setsid "$HOME/.local/bin/start-apollo-sway-vnc" >"$HOME/.cache/stream-desktop-launch.log" 2>&1 &
   sleep 3
+  open_vnc
   show_status
 }
 
@@ -91,6 +93,10 @@ restart_all() {
 
 open_vnc() {
   if command -v vncviewer >/dev/null 2>&1; then
+    if pgrep -u "$USER" -f 'vncviewer.*127\.0\.0\.1:5901' >/dev/null; then
+      echo "TigerVNC viewer is already open."
+      return
+    fi
     vncviewer 127.0.0.1:5901 >/dev/null 2>&1 &
   else
     echo "TigerVNC viewer not found. Run: vncviewer 127.0.0.1:5901"
@@ -103,7 +109,7 @@ menu() {
     echo "Headless Sunshine/VNC Desktop"
     echo "================================"
     show_status
-    echo "1) Start desktop + VNC + Sunshine"
+    echo "1) Start desktop + VNC + Sunshine, then open TigerVNC"
     echo "2) Stop desktop + VNC + Sunshine"
     echo "3) Start Sunshine only"
     echo "4) Stop Sunshine only"
